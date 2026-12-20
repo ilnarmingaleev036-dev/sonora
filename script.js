@@ -15,9 +15,12 @@ async function getJSON(url){
  return r.json();
 }
 function allowedLicense(value){
- const s=String(value||"").toLowerCase();
- if(/by-nc|by-nd/.test(s))return false;
- return /creativecommons\\.org\\/(licenses\\/(by|by-sa)|publicdomain\\/(zero|mark))\\//.test(s);
+ const license=String(value||"").toLowerCase();
+ if(license.includes("by-nc")||license.includes("by-nd"))return false;
+ return license.includes("creativecommons.org/licenses/by/")||
+  license.includes("creativecommons.org/licenses/by-sa/")||
+  license.includes("creativecommons.org/publicdomain/zero/")||
+  license.includes("creativecommons.org/publicdomain/mark/");
 }
 async function archiveTrack(doc){
  try{
@@ -25,7 +28,7 @@ async function archiveTrack(doc){
   const m=data.metadata||{},files=data.files||[];
   const lic=String(m.licenseurl||doc.licenseurl||"");
   if(!allowedLicense(lic))return null;
-  const f=files.filter(x=>/\\.(mp3|ogg|oga)$/i.test(x.name||"")&&Number(x.size||0)>50000)
+  const f=files.filter(x=>{const n=String(x.name||"").toLowerCase();return (n.endsWith(".mp3")||n.endsWith(".ogg")||n.endsWith(".oga"))&&Number(x.size||0)>50000})
    .sort((a,b)=>Number(b.size||0)-Number(a.size||0))[0];
   if(!f)return null;
   const artist=Array.isArray(m.creator)?m.creator.join(", "):(m.creator||doc.creator||"Independent artist");
