@@ -1,106 +1,29 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101014">
-  <meta name="description" content="SONORA — личное музыкальное пространство. Открой звук под своё настроение.">
-  <title>SONORA — Music for your mood</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#09090e">
+<meta name="description" content="SONORA — музыкальное пространство с потоковой музыкой из открытых источников и лицензиями Creative Commons.">
+<title>SONORA — Open Music Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script src="script.js" defer></script>
 </head>
-<body>
-<div class="app">
-  <aside class="sidebar">
-    <a class="logo" href="#" aria-label="SONORA home"><span>SON</span>ORA<i>.</i></a>
-    <p class="side-label">МЕНЮ</p>
-    <nav class="side-nav" aria-label="Основная навигация">
-      <button class="nav-item active" data-view="home"><span>⌂</span>Главная</button>
-      <button class="nav-item" data-view="search"><span>⌕</span>Поиск</button>
-      <button class="nav-item" data-view="library"><span>▤</span>Медиатека</button>
-      <button class="nav-item" data-view="favorites"><span>♡</span>Избранное</button>
-    </nav>
-    <p class="side-label playlist-label">ПОДБОРКИ</p>
-    <div class="playlist-links">
-      <button class="nav-item" data-genre="Lo-Fi">☁　Lo-Fi Vibes</button>
-      <button class="nav-item" data-genre="Electronic">◈　Electronic</button>
-      <button class="nav-item" data-genre="Ambient">◌　Ambient Space</button>
-      <button class="nav-item" data-genre="Rock">♬　Rock Energy</button>
-    </div>
-    <div class="sidebar-bottom"><div class="profile-avatar">S</div><div><b>Мой профиль</b><small>Твоя музыкальная зона</small></div><span class="online-dot"></span></div>
-  </aside>
-
-  <main class="main-content">
-    <header class="topbar">
-      <div class="history-buttons"><button class="circle-btn" id="backBtn" aria-label="Главная">←</button><button class="circle-btn" id="forwardBtn" aria-label="Медиатека">→</button></div>
-      <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Что хочешь послушать?" autocomplete="off" aria-label="Поиск музыки"><kbd>Ctrl K</kbd></label>
-      <div class="top-profile">S</div>
-    </header>
-
-    <div class="content-area">
-      <section class="hero" id="hero">
-        <div class="hero-content">
-          <div class="hero-tag"><span></span> YOUR PERSONAL MUSIC SPACE</div>
-          <h1>Музыка.<br><em>Твоё настроение.</em></h1>
-          <p>Открой звук, который подходит именно тебе.</p>
-          <button class="hero-button" id="heroPlay">▶　Слушать музыку</button>
-        </div>
-        <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-disc"><div class="disc-center"></div></div><div class="hero-decoration">SONORA<br>EST. 2026</div></div>
-        <div class="hero-index">01 / MUSIC UNIVERSE</div>
-      </section>
-
-      <section class="genre-section" id="genreSection">
-        <div class="section-heading"><div><span class="eyebrow">EXPLORE YOUR SOUND</span><h2>Выбери настроение</h2></div><button class="text-button" id="clearGenre">Все жанры ↗</button></div>
-        <div class="genre-list">
-          <button class="genre-chip active" data-genre="All">Все</button>
-          <button class="genre-chip" data-genre="Lo-Fi">Lo-Fi</button>
-          <button class="genre-chip" data-genre="Synthwave">Synthwave</button>
-          <button class="genre-chip" data-genre="Ambient">Ambient</button>
-          <button class="genre-chip" data-genre="Rock">Rock</button>
-          <button class="genre-chip" data-genre="Electronic">Electronic</button>
-        </div>
-      </section>
-
-      <section class="tracks-section">
-        <div class="section-heading"><div><span class="eyebrow" id="sectionEyebrow">MADE FOR YOU</span><h2 id="sectionTitle">Популярное сегодня</h2></div><span class="track-count" id="trackCount"></span></div>
-        <div class="track-grid" id="trackGrid"></div>
-        <div class="empty-state" id="emptyState" hidden><div>♫</div><h3>Здесь пока тихо</h3><p>Попробуй изменить запрос или выбрать другой раздел.</p></div>
-      </section>
-      <footer class="footer"><span>SONORA © 2026</span><span>MADE FOR MUSIC LOVERS</span></footer>
-    </div>
-  </main>
-</div>
-
-<nav class="mobile-nav" aria-label="Мобильная навигация">
-  <button class="active" data-view="home"><span>⌂</span>Главная</button>
-  <button data-view="search"><span>⌕</span>Поиск</button>
-  <button data-view="library"><span>▤</span>Медиатека</button>
-  <button data-view="favorites"><span>♡</span>Избранное</button>
-</nav>
-
-<footer class="player-bar" aria-label="Музыкальный плеер">
-  <div class="now-playing">
-    <div class="player-cover" id="playerCover"><span>♫</span></div>
-    <div class="player-track-info"><strong id="playerTitle">Выбери трек</strong><small id="playerArtist">SONORA MUSIC</small></div>
-    <button class="like-btn" id="playerLike" aria-label="Добавить в избранное">♡</button>
-    <div class="equalizer" id="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  </div>
-  <div class="player-center">
-    <div class="player-controls">
-      <button class="control-btn" id="shuffleBtn" aria-label="Перемешать" title="Перемешать">⤨</button>
-      <button class="control-btn" id="prevBtn" aria-label="Предыдущий трек" title="Предыдущий">|◀</button>
-      <button class="play-main" id="playBtn" aria-label="Воспроизвести">▶</button>
-      <button class="control-btn" id="nextBtn" aria-label="Следующий трек" title="Следующий">▶|</button>
-      <button class="control-btn" id="repeatBtn" aria-label="Повтор выключен" title="Повтор">↻</button>
-    </div>
-    <div class="progress-row"><span id="currentTime">00:00</span><input type="range" id="progress" min="0" max="1000" value="0" aria-label="Позиция воспроизведения"><span id="duration">00:00</span></div>
-  </div>
-  <div class="player-right"><button class="control-btn volume-icon" id="muteBtn" aria-label="Отключить звук">◖</button><input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" aria-label="Громкость"></div>
-</footer>
-<audio id="audio" preload="metadata"></audio>
-<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
-</body>
-</html>
+<body><div class="app">
+<aside class="sidebar"><a class="logo" href="#" aria-label="SONORA home"><span>SON</span>ORA<i>.</i></a><p class="side-label">МЕНЮ</p>
+<nav class="side-nav" aria-label="Основная навигация"><button class="nav-item active" data-view="home"><span>⌂</span>Главная</button><button class="nav-item" data-view="search"><span>⌕</span>Поиск</button><button class="nav-item" data-view="library"><span>▤</span>Медиатека</button><button class="nav-item" data-view="favorites"><span>♡</span>Избранное</button></nav>
+<p class="side-label playlist-label">ПОДБОРКИ</p><div class="playlist-links"><button class="nav-item" data-genre="Lo-Fi">☁　Lo-Fi Vibes</button><button class="nav-item" data-genre="Electronic">◈　Electronic</button><button class="nav-item" data-genre="Ambient">◌　Ambient Space</button><button class="nav-item" data-genre="Rock">♬　Rock Energy</button></div>
+<div class="sidebar-bottom"><div class="profile-avatar">S</div><div><b>Мой профиль</b><small>Твоя музыкальная зона</small></div><span class="online-dot"></span></div></aside>
+<main class="main-content"><header class="topbar"><div class="history-buttons"><button class="circle-btn" id="backBtn" aria-label="Главная">←</button><button class="circle-btn" id="forwardBtn" aria-label="Медиатека">→</button></div>
+<label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Найти трек или исполнителя…" autocomplete="off" aria-label="Поиск музыки"><kbd>Ctrl K</kbd></label><div class="top-profile">S</div></header>
+<div class="content-area"><section class="hero" id="hero"><div class="hero-content"><div class="hero-tag"><span></span> YOUR PERSONAL MUSIC SPACE</div><h1>Почувствуй<br><em>свой звук.</em></h1><p>Открывай независимую музыку. Слушай прямо из сети.</p><button class="hero-button" id="heroPlay">▶　Слушать музыку</button></div>
+<div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-disc"><div class="disc-center"></div></div><div class="hero-decoration">SONORA<br>OPEN MUSIC · 2026</div></div><div class="hero-index">01 / OPEN MUSIC UNIVERSE</div></section>
+<section class="genre-section" id="genreSection"><div class="section-heading"><div><span class="eyebrow">EXPLORE YOUR SOUND</span><h2>Выбери настроение</h2></div><button class="text-button" id="clearGenre">Все жанры ↗</button></div>
+<div class="genre-list"><button class="genre-chip active" data-genre="All">Все</button><button class="genre-chip" data-genre="Lo-Fi">Lo-Fi</button><button class="genre-chip" data-genre="Electronic">Electronic</button><button class="genre-chip" data-genre="Ambient">Ambient</button><button class="genre-chip" data-genre="Rock">Rock</button><button class="genre-chip" data-genre="Jazz">Jazz</button><button class="genre-chip" data-genre="Indie">Indie</button></div></section>
+<section class="tracks-section"><div class="section-heading"><div><span class="eyebrow" id="sectionEyebrow">STREAM FROM THE OPEN WEB</span><h2 id="sectionTitle">Открытая музыка</h2></div><span class="track-count" id="trackCount">Загружаем каталог…</span></div>
+<div class="track-grid" id="trackGrid"></div><div class="empty-state" id="emptyState" hidden><div>♫</div><h3>Здесь пока тихо</h3><p>Попробуй изменить запрос или выбрать другой раздел.</p></div></section>
+<footer class="footer"><span>SONORA © 2026</span><span>STREAMING · OPEN LICENSES · NO MUSIC FILES IN REPO</span></footer></div></main></div>
+<nav class="mobile-nav" aria-label="Мобильная навигация"><button class="active" data-view="home"><span>⌂</span>Главная</button><button data-view="search"><span>⌕</span>Поиск</button><button data-view="library"><span>▤</span>Медиатека</button><button data-view="favorites"><span>♡</span>Избранное</button></nav>
+<footer class="player-bar" aria-label="Музыкальный плеер"><div class="now-playing"><div class="player-cover" id="playerCover"><span>♫</span></div><div class="player-track-info"><strong id="playerTitle">Выбери трек</strong><small id="playerArtist">OPEN MUSIC SOURCE</small></div><button class="like-btn" id="playerLike" aria-label="Добавить в избранное">♡</button><div class="equalizer" id="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<div class="player-center"><div class="player-controls"><button class="control-btn" id="shuffleBtn" aria-label="Перемешать" title="Перемешать">⤨</button><button class="control-btn" id="prevBtn" aria-label="Предыдущий трек" title="Предыдущий">|◀</button><button class="play-main" id="playBtn" aria-label="Воспроизвести">▶</button><button class="control-btn" id="nextBtn" aria-label="Следующий трек" title="Следующий">▶|</button><button class="control-btn" id="repeatBtn" aria-label="Повтор выключен" title="Повтор">↻</button></div>
+<div class="progress-row"><span id="currentTime">00:00</span><input type="range" id="progress" min="0" max="1000" value="0" aria-label="Позиция воспроизведения"><span id="duration">00:00</span></div></div>
+<div class="player-right"><button class="control-btn volume-icon" id="muteBtn" aria-label="Отключить звук">◖</button><input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" aria-label="Громкость"></div></footer>
+<audio id="audio" preload="none"></audio><div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div></body></html>
