@@ -9,26 +9,62 @@ function fmt(n){if(!Number.isFinite(n)||n<0)return"00:00";return String(Math.flo
 function toast(s){const n=document.createElement("div");n.className="toast";n.textContent=s;ui.toast.append(n);setTimeout(()=>n.remove(),3200)}
 function genreFor(s){s=String(s).toLowerCase();if(/jazz|blues|soul/.test(s))return"Jazz";if(/rock|metal|punk/.test(s))return"Rock";if(/electro|synth|techno|house|dance/.test(s))return"Electronic";if(/ambient|soundscape|drone/.test(s))return"Ambient";if(/lo.?fi|hip.?hop|beat/.test(s))return"Lo-Fi";return"Indie"}
 function licenseName(s){if(s.includes("publicdomain"))return"Public domain";if(s.includes("by-sa"))return"CC BY-SA";if(s.includes("creativecommons.org/licenses/by/"))return"CC BY";return"Open license"}
-async function getJSON(url){const r=await fetch(url);if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
+async function getJSON(url){
+ const r=await fetch(url,{headers:{Accept:"application/json"}});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ return r.json();
+}
+function allowedLicense(value){
+ const s=String(value||"").toLowerCase();
+ if(/by-nc|by-nd/.test(s))return false;
+ return /creativecommons\\.org\\/(licenses\\/(by|by-sa)|publicdomain\\/(zero|mark))\\//.test(s);
+}
 async function archiveTrack(doc){
- try{const data=await getJSON("https://archive.org/metadata/"+encodeURIComponent(doc.identifier)),m=data.metadata||{},files=data.files||[];
- const f=files.filter(x=>/\.mp3$/i.test(x.name||"")&&Number(x.size)>100000).sort((a,b)=>Number(b.size)-Number(a.size))[0]||files.find(x=>/\.(ogg|oga)$/i.test(x.name||"")&&Number(x.size)>100000);
- if(!f)return null;const lic=String(m.licenseurl||doc.licenseurl||"");if(/by-nc|by-nd/i.test(lic))return null;
- const artist=Array.isArray(m.creator)?m.creator.join(", "):(m.creator||doc.creator||"Independent artist"),title=m.title||doc.title||"Untitled";
- const sub=Array.isArray(m.subject)?m.subject.join(" "):(m.subject||"");
- return{id:"ia-"+doc.identifier,title:String(title),artist:String(artist),album:"Internet Archive",genre:genreFor(sub+" "+title),duration:Number(f.length)>0?fmt(Number(f.length)):"—",cover:"https://archive.org/services/img/"+encodeURIComponent(doc.identifier),audio:"https://archive.org/download/"+encodeURIComponent(doc.identifier)+"/"+f.name.split("/").map(encodeURIComponent).join("/"),source:"https://archive.org/details/"+encodeURIComponent(doc.identifier),license:lic,licenseName:licenseName(lic)};
- }catch{return null}
+ try{
+  const data=await getJSON("https://archive.org/metadata/"+encodeURIComponent(doc.identifier));
+  const m=data.metadata||{},files=data.files||[];
+  const lic=String(m.licenseurl||doc.licenseurl||"");
+  if(!allowedLicense(lic))return null;
+  const f=files.filter(x=>/\\.(mp3|ogg|oga)$/i.test(x.name||"")&&Number(x.size||0)>50000)
+   .sort((a,b)=>Number(b.size||0)-Number(a.size||0))[0];
+  if(!f)return null;
+  const artist=Array.isArray(m.creator)?m.creator.join(", "):(m.creator||doc.creator||"Independent artist");
+  const title=m.title||doc.title||"Untitled";
+  const sub=Array.isArray(m.subject)?m.subject.join(" "):(m.subject||"");
+  const parts=String(f.name).split("/").map(encodeURIComponent).join("/");
+  return{id:"ia-"+doc.identifier,title:String(title),artist:String(artist),album:"Internet Archive",genre:genreFor(sub+" "+title),duration:Number(f.length)>0?fmt(Number(f.length)):"—",cover:"https://archive.org/services/img/"+encodeURIComponent(doc.identifier),audio:"https://archive.org/download/"+encodeURIComponent(doc.identifier)+"/"+parts,source:"https://archive.org/details/"+encodeURIComponent(doc.identifier),license:lic,licenseName:licenseName(lic)};
+ }catch(e){console.warn("Skipping archive item",doc.identifier,e);return null}
 }
 let tracks=[],favorites=readStore("sonora-favorites",[]),currentTrack=null,currentView="home",selectedGenre="All",query="",shuffle=false,repeat=0,queue=[],queueIndex=0,seeking=false,errorLock=false;
 let lastVolume=Number(readStore("sonora-volume",.7));
 async function loadTracks(){
- ui.count.textContent="Ищем открытые треки…";
- try{const q='mediatype:audio AND (licenseurl:http*creativecommons.org/licenses/by/* OR licenseurl:http*creativecommons.org/licenses/by-sa/* OR licenseurl:http*creativecommons.org/publicdomain/zero/* OR licenseurl:http*creativecommons.org/publicdomain/mark/*)';
- const p=new URLSearchParams({q:q,"fl[]":"identifier,title,creator,licenseurl",rows:"36",page:"1",output:"json","sort[]":"downloads desc"});
- const data=await getJSON("https://archive.org/advancedsearch.php?"+p.toString());
- const found=await Promise.all((data.response?.docs||[]).slice(0,24).map(archiveTrack));tracks=found.filter(Boolean);
- favorites=favorites.filter(id=>tracks.some(t=>t.id===id));writeStore("sonora-favorites",favorites);render();toast("Каталог открытой музыки загружен");
- }catch(e){console.error("Internet Archive:",e);tracks=[];ui.count.textContent="Источник временно недоступен";grid.innerHTML="";grid.hidden=true;ui.empty.hidden=false;ui.empty.querySelector("h3").textContent="Не удалось загрузить каталог";ui.empty.querySelector("p").textContent="Проверь подключение и обнови страницу. Музыка не хранится в проекте."}
+ ui.count.textContent="Ищем музыку с открытой лицензией…";
+ grid.hidden=true;ui.empty.hidden=true;
+ try{
+  const q="mediatype:audio AND licenseurl:http*by*";
+  const p=new URLSearchParams({q:q,"fl[]":"identifier,title,creator,licenseurl",rows:"80",page:"1",output:"json","sort[]":"downloads desc"});
+  const data=await getJSON("https://archive.org/advancedsearch.php?"+p.toString());
+  const docs=data.response?.docs||[];
+  const results=[];
+  for(let i=0;i<docs.length;i+=5){
+   const batch=await Promise.all(docs.slice(i,i+5).map(archiveTrack));
+   results.push(...batch.filter(Boolean));
+   if(results.length>=24)break;
+  }
+  tracks=results.slice(0,24);
+  favorites=favorites.filter(id=>tracks.some(t=>t.id===id));writeStore("sonora-favorites",favorites);
+  render();
+  if(!tracks.length){
+   ui.count.textContent="Музыка пока не найдена";
+   ui.empty.hidden=false;grid.hidden=true;
+   ui.empty.querySelector("h3").textContent="Каталог временно пуст";
+   ui.empty.querySelector("p").textContent="Архив не вернул подходящие аудиозаписи. Обнови страницу немного позже.";
+  }else toast("Загружено "+tracks.length+" открытых треков");
+ }catch(e){
+  console.error("Internet Archive:",e);tracks=[];ui.count.textContent="Источник временно недоступен";grid.innerHTML="";grid.hidden=true;ui.empty.hidden=false;
+  ui.empty.querySelector("h3").textContent="Не удалось загрузить каталог";
+  ui.empty.querySelector("p").textContent="Internet Archive не ответил. Проверь подключение и обнови страницу.";
+ }
 }
 function visible(){let a=tracks.slice();if(currentView==="favorites")a=a.filter(t=>favorites.includes(t.id));if(selectedGenre!=="All")a=a.filter(t=>t.genre===selectedGenre);if(query){const q=query.toLowerCase();a=a.filter(t=>(t.title+" "+t.artist+" "+t.genre).toLowerCase().includes(q))}return a}
 function render(){const list=visible();grid.innerHTML=list.map((t,i)=>'<article class="track-card" style="animation-delay:'+(i*25)+'ms"><div class="card-art"><img src="'+esc(t.cover)+'" alt="'+esc(t.title)+'" loading="lazy" onerror="this.src=\''+fallbackCover+'\'"><button class="card-like '+(favorites.includes(t.id)?"liked":"")+'" data-action="like" data-id="'+esc(t.id)+'" aria-label="Избранное">'+(favorites.includes(t.id)?"♥":"♡")+'</button><button class="card-play '+(currentTrack?.id===t.id&&!audio.paused?"is-playing":"")+'" data-action="play" data-id="'+esc(t.id)+'">'+(currentTrack?.id===t.id&&!audio.paused?"Ⅱ":"▶")+'</button></div><div class="card-info"><h3>'+esc(t.title)+'</h3><p>'+esc(t.artist)+'</p><div class="card-meta"><span>'+esc(t.genre)+' · '+esc(t.licenseName)+'</span><span>'+esc(t.duration)+'</span></div><a class="source-link" href="'+esc(t.source)+'" target="_blank" rel="noopener noreferrer">Источник и лицензия ↗</a></div></article>').join("");
